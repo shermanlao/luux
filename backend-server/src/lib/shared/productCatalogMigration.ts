@@ -9,13 +9,15 @@ export function stripCageDesignerNames(text: string): string {
   return normalizePlainText(text.replace(CAGE_BRAND_PATTERN, ''));
 }
 
+/** Strip Akari/Noguchi only when present; no whitespace or hyphen normalization (safe for HTML). */
 export function stripEggDesignerNames(text: string): string {
-  return normalizePlainText(
-    text
-      .replace(EGG_BRAND_PATTERN, '')
-      .replace(/-+/g, '-')
-      .replace(/(^-|-$)/g, ''),
-  );
+  if (!text || !/\b(?:Akari|Noguchi)\b/i.test(text)) return text;
+  return text.replace(EGG_BRAND_PATTERN, '');
+}
+
+/** Leave Egg body_html byte-for-byte unless Akari or Noguchi appear in the HTML. */
+export function migrateEggBodyHtml(html: string): string {
+  return stripEggDesignerNames(html);
 }
 
 /** Remove brand tokens from Cage spec rows; drop rows that become empty. Idempotent. */

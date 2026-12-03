@@ -17,6 +17,7 @@ import {
   EGG_PRODUCT_ID,
   FEATURE_PRODUCT_IDS,
   migrateCageBodyHtml,
+  migrateEggBodyHtml,
   PRODUCT_HANDLE_RENAMES_BY_ID,
   stripCageDesignerNames,
   stripEggDesignerNames,
@@ -1030,7 +1031,7 @@ async function ensureCageEggContentMigrations(): Promise<void> {
   const egg = await Product.findByPk(EGG_PRODUCT_ID);
   if (!egg) return;
   let eggChanged = false;
-  const nextBody = stripEggDesignerNames(egg.body_html);
+  const nextBody = migrateEggBodyHtml(egg.body_html);
   if (nextBody !== egg.body_html) {
     egg.body_html = nextBody;
     eggChanged = true;
