@@ -1084,7 +1084,8 @@ async function ensureCageEggImageRenames(): Promise<void> {
     for (const image of images) {
       const nextSrc = nextProductImageSrc(image.src);
       if (!nextSrc || nextSrc === image.src) continue;
-      renameProductUploadIfPresent(image.src, nextSrc);
+      const renamed = renameProductUploadIfPresent(image.src, nextSrc);
+      if (!renamed) continue;
       image.src = nextSrc;
       await image.save();
     }

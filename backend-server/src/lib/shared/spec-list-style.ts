@@ -18,10 +18,14 @@ export const SPEC_LIST_CSS = `.spec-list {
   flex-grow: 1;
 }`;
 
-const TRAILING_SPEC_STYLE_BLOCK = /<style>[\s\S]*?\.spec-list[\s\S]*?<\/style>\s*$/i;
+/**
+ * Trailing spec-list style block, optionally followed by only whitespace and a closing </div>
+ * (historical productImport wrap). Group 1 is the suffix to keep (whitespace / closing div).
+ */
+const TRAILING_SPEC_STYLE_BLOCK = /<style>[\s\S]*?\.spec-list[\s\S]*?<\/style>(\s*(?:<\/div>\s*)?)$/i;
 
 /** Leave body_html byte-for-byte when no trailing .spec-list style block is present. */
 export function stripTrailingSpecListStyle(html: string): string {
   if (!html || !TRAILING_SPEC_STYLE_BLOCK.test(html)) return html;
-  return html.replace(TRAILING_SPEC_STYLE_BLOCK, '');
+  return html.replace(TRAILING_SPEC_STYLE_BLOCK, (_full, suffix: string) => suffix);
 }
