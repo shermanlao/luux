@@ -20,7 +20,7 @@ Helpers live in `frontend/src/lib/seo.ts`:
 
 ## Redirects
 
-`frontend/next.config.ts` permanent redirects include `/about`, `/contact`, `/shipping`, stale product handles, and the Shooting Star slug cleanup. `/products/bowling-pin-pendant-lamp` **301**s to the live Bowling Pin handle in middleware (typo slug remains a config **308**). `/favicon.ico` rewrites to `/images/luux-mark.jpg`.
+`frontend/next.config.ts` permanent redirects include `/about`, `/contact`, `/shipping`, stale product handles, and the Shooting Star slug cleanup. `/products/bowling-pin-pendant-lamp` **301**s to the live Bowling Pin handle in middleware (typo slug remains a config **308**). Legacy product slugs for Cage, Egg, Pipe (wall/floor), and Smoke (ceiling) also **301** in `frontend/src/middleware.ts` via `backend-server/src/lib/shared/product-handle-redirects.ts` (same 301 pattern as Bowling Pin; not Next config **308**). `/favicon.ico` rewrites to `/images/luux-mark.jpg`.
 
 ## IndexNow (Bing)
 
@@ -30,5 +30,7 @@ Helpers live in `frontend/src/lib/seo.ts`:
 ## Boot migrations
 
 `ensureSiteSettings` removes generic Threads/Pinterest homepages, fixes a bare Instagram root URL to `luuxlighting`, and maps stale Bowling Pin featured handles (`…-droplight-fxture` or `bowling-pin-pendant-lamp`) to the live product handle `led-pendant-lights-chandelier-mirror-lamp-home-kitchen-island-dining-living-room`.
+
+`ensureProductCatalogMigrations` (same boot path as Shooting Star handle cleanup) renames Cage, Egg, Pipe wall/floor, and Smoke ceiling handles; strips Foscarini/Spokes from Cage `body_html`; adds Egg to the Table Lamp collection; unfeatures Spaceship and Andros; features Smoke ceiling and Feather wall for the homepage grid; and syncs `site.featured_handles` to published featured products.
 
 Legal policy HTML migrations are documented in [Policy content migration](policy-content-migration.md).
