@@ -14,6 +14,8 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
       title: collection.title,
       description: collectionDescription(handle, collection.title, site.seo_description),
       image: collection.image || undefined,
+      hreflangEnPath: `/collections/${handle}`,
+      hreflangZhPath: `/zh-HK/collections/${handle}`,
     });
   } catch {
     return {};

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { stripLocalePrefix } from './locale-prefix';
+import { isZhHkLocalePath, stripLocalePrefix } from './locale-prefix';
 
 describe('stripLocalePrefix', () => {
   const cases: Array<[string, string]> = [
@@ -9,7 +9,6 @@ describe('stripLocalePrefix', () => {
     ['/fr/collections/all', '/collections/all'],
     ['/ko/cart', '/cart'],
     ['/zh', '/'],
-    ['/zh-HK', '/'],
     ['/en', '/'],
     ['/cn', '/'],
   ];
@@ -19,6 +18,14 @@ describe('stripLocalePrefix', () => {
       assert.equal(stripLocalePrefix(input), expected);
     });
   }
+
+  it('leaves zh-HK paths to dedicated routes (no 301 strip)', () => {
+    assert.equal(stripLocalePrefix('/zh-HK'), null);
+    assert.equal(stripLocalePrefix('/zh-HK/collections/pendant'), null);
+    assert.equal(isZhHkLocalePath('/zh-HK'), true);
+    assert.equal(isZhHkLocalePath('/zh-HK/products/oboe-pendant-lamp'), true);
+    assert.equal(isZhHkLocalePath('/collections/pendant'), false);
+  });
 
   it('returns null when no locale prefix is present', () => {
     assert.equal(stripLocalePrefix('/cart'), null);

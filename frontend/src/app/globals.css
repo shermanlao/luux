@@ -15,6 +15,25 @@ body {
   background: rgb(var(--background-rgb));
 }
 
+.prose-luux .spec-list {
+  max-width: 600px;
+}
+.prose-luux .spec-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.prose-luux .spec-label {
+  width: 140px;
+  flex-shrink: 0;
+  color: #000;
+}
+.prose-luux .spec-value {
+  color: #333333;
+  text-align: left;
+  flex-grow: 1;
+}
+
 @layer components {
   .btn-primary,
   .btn-secondary,

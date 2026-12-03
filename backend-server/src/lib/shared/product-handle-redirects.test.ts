@@ -10,8 +10,7 @@ import { buildWwwToApexLocation, publicOriginFromEnv } from './www-to-apex';
 describe('product handle 301 redirects', () => {
   const env = publicOriginFromEnv('https://luuxmart.com', undefined);
 
-  it('lists five old handles including copy-copy before copy', () => {
-    assert.equal(PRODUCT_HANDLE_301_REDIRECTS.length, 5);
+  it('lists legacy handles with copy-copy paths before other slugs', () => {
     const froms = PRODUCT_HANDLE_301_REDIRECTS.map((row) => row.from);
     assert.equal(froms[0], 'pipe-table-lamp-copy-copy');
     assert.equal(froms[1], 'pipe-table-lamp-copy');
@@ -44,6 +43,13 @@ describe('product handle 301 redirects', () => {
       ),
       '/products/egg-table-lamp',
     );
+    assert.equal(
+      productHandleRedirectTarget(
+        '/products/led-pendant-lights-chandelier-mirror-lamp-home-kitchen-island-dining-living-room',
+      ),
+      '/products/bowling-pin-pendant-lamp',
+    );
+    assert.equal(productHandleRedirectTarget('/products/bowling-pin-pendant-lamp'), null);
     assert.equal(productHandleRedirectTarget('/products/pipe-wall-lamp'), null);
     assert.equal(productHandleRedirectTarget('/products/pipe-table-lamp-copy-extra'), null);
     assert.equal(productHandleRedirectTarget('//evil.com'), null);

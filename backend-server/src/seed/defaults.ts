@@ -26,7 +26,13 @@ import {
 } from '../lib/shared/productCatalogMigration';
 import { migratePrivacyPolicyHtml, migrateRefundPolicyHtml, replaceLegacyContactEmail } from '../lib/shared/policyContentMigration';
 import { migrateTermsPolicyHtml } from '../lib/shared/termsPolicy';
-import { HOME_DESCRIPTION_FALLBACK, isGenericHomeSeoDescription } from '../lib/shared/home-seo';
+import {
+  HOME_DESCRIPTION_FALLBACK,
+  HOME_TITLE_FALLBACK,
+  isGenericHomeSeoDescription,
+} from '../lib/shared/home-seo';
+import { nextProductImageSrc, renameProductUploadIfPresent } from '../lib/shared/productImageMigration';
+import { stripTrailingSpecListStyle } from '../lib/shared/spec-list-style';
 
 const HELP_TIPS: Array<{ helpKey: string; title: string; body: string }> = [
   { helpKey: 'nav.menu', title: 'Menu', body: 'Open the site menu.' },
@@ -250,6 +256,7 @@ const HEADER_LOGO = '/images/luux-logo.jpg';
 
 const STALE_FEATURED_PRODUCT_HANDLE =
   'led-pendant-lights-chandelier-mirror-lamp-home-kitchen-island-dining-living-room-bar-cafe-droplight-fxture';
+const BOWLING_PIN_SHORT_HANDLE = 'bowling-pin-pendant-lamp';
 const BOWLING_PIN_LIVE_HANDLE = 'led-pendant-lights-chandelier-mirror-lamp-home-kitchen-island-dining-living-room';
 
 function parseFeaturedHandles(raw: string): string[] {
@@ -588,6 +595,18 @@ function applyEnglishCopy(site: SiteSetting): boolean {
     site.seo_description = HOME_DESCRIPTION_FALLBACK;
     changed = true;
   }
+  if (
+    site.seo_description.trim() ===
+    'Replica modern lighting from a Hong Kong retailer — pendant, wall, table, floor, and ceiling lamps.'
+  ) {
+    site.seo_description = HOME_DESCRIPTION_FALLBACK;
+    changed = true;
+  }
+  const title = String(site.seo_title || '').trim();
+  if (!title || title === 'LUUX') {
+    site.seo_title = HOME_TITLE_FALLBACK;
+    changed = true;
+  }
   if (site.shop_body.includes('modern wall lamps') && site.shop_body.includes('specializes')) {
     site.shop_body = ENGLISH_COPY.shop_body;
     changed = true;
@@ -601,7 +620,7 @@ async function ensureFeaturedHandles(site: SiteSetting): Promise<void> {
   const published = await Product.findAll({ where: { published: true }, attributes: ['handle'] });
   const valid = new Set(published.map((row) => row.handle));
   let next = handles.map((handle) =>
-    handle === STALE_FEATURED_PRODUCT_HANDLE || handle === 'bowling-pin-pendant-lamp' ? BOWLING_PIN_LIVE_HANDLE : handle
+    handle === STALE_FEATURED_PRODUCT_HANDLE || handle === BOWLING_PIN_LIVE_HANDLE ? BOWLING_PIN_SHORT_HANDLE : handle
   );
   next = [...new Set(next)].filter((handle) => valid.has(handle));
   if (JSON.stringify(handles) === JSON.stringify(next)) return;
@@ -638,7 +657,7 @@ export async function ensureSiteSettings(): Promise<SiteSetting> {
       'oboe-pendant-lamp',
       'laputa-pendant-lamp',
       'conduit-pendant-lamp',
-      BOWLING_PIN_LIVE_HANDLE,
+      BOWLING_PIN_SHORT_HANDLE,
     ]),
     story_heading: '',
     contact_email: 'hello@luuxmart.com',
@@ -1048,6 +1067,30 @@ async function ensureCageEggContentMigrations(): Promise<void> {
   if (eggChanged) await egg.save();
 }
 
+async function ensureSpecListStyleMigration(): Promise<void> {
+  const products = await Product.findAll({ attributes: ['id', 'body_html'] });
+  for (const product of products) {
+    const next = stripTrailingSpecListStyle(product.body_html);
+    if (next !== product.body_html) {
+      product.body_html = next;
+      await product.save();
+    }
+  }
+}
+
+async function ensureCageEggImageRenames(): Promise<void> {
+  for (const productId of [45, EGG_PRODUCT_ID]) {
+    const images = await ProductImage.findAll({ where: { product_id: productId } });
+    for (const image of images) {
+      const nextSrc = nextProductImageSrc(image.src);
+      if (!nextSrc || nextSrc === image.src) continue;
+      renameProductUploadIfPresent(image.src, nextSrc);
+      image.src = nextSrc;
+      await image.save();
+    }
+  }
+}
+
 async function ensureHomepageFeaturedMigrations(): Promise<void> {
   for (const id of UNFEATURE_PRODUCT_IDS) {
     const product = await Product.findByPk(id);
@@ -1095,6 +1138,8 @@ export async function ensureProductCatalogMigrations(): Promise<void> {
     await renameProductHandleById(row.id, row.oldHandle, row.newHandle);
   }
 
+  await ensureSpecListStyleMigration();
+  await ensureCageEggImageRenames();
   await ensureCageEggContentMigrations();
   await ensureEggTableLampCollection();
   await ensureHomepageFeaturedMigrations();

@@ -7,6 +7,8 @@ export const metadata: Metadata = buildPageMetadata({
   path: '/collections',
   title: 'Collections',
   description: 'Browse LUUX lighting collections — pendant, wall, table, floor, and ceiling lamps.',
+  hreflangEnPath: '/collections',
+  hreflangZhPath: '/zh-HK/collections',
 });
 
 export default async function CollectionsIndexPage() {

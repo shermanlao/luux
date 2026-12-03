@@ -3,14 +3,15 @@ import { ADMIN_SESSION_COOKIE, safeAdminNextPath, verifySessionValue } from '@/l
 import { redirectSameOrigin } from '@/lib/same-origin-redirect';
 import { visitorKind } from '@shared/visitorKind';
 import { buildProductHandleRedirectLocation } from '@shared/product-handle-redirects';
+import { buildProductUploadRedirectLocation } from '@shared/product-image-upload-redirects';
 import {
-  buildBowlingPinSlugLocation,
   buildLocaleStripLocation,
   buildWwwToApexLocation,
   firstForwardedHeader,
   publicOriginFromEnv,
   wwwApexHostFromRequest,
 } from '@shared/www-to-apex';
+import { isZhHkLocalePath } from '@shared/locale-prefix';
 
 const API_ORIGIN = process.env.API_ORIGIN || 'http://127.0.0.1:3333';
 
@@ -44,10 +45,10 @@ function localePrefixRedirect(request: NextRequest): NextResponse | null {
   return safePublicRedirect(request, location);
 }
 
-function bowlingPinRedirect(request: NextRequest): NextResponse | null {
+function productUploadRedirect(request: NextRequest): NextResponse | null {
   const host = requestHost(request);
   if (!host) return null;
-  const location = buildBowlingPinSlugLocation(
+  const location = buildProductUploadRedirectLocation(
     request.nextUrl.pathname,
     request.nextUrl.search,
     host,
@@ -148,15 +149,19 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const apex = wwwToApexRedirect(request);
   if (apex) return apex;
+  const upload = productUploadRedirect(request);
+  if (upload) return upload;
   const locale = localePrefixRedirect(request);
   if (locale) return locale;
-  const bowlingPin = bowlingPinRedirect(request);
-  if (bowlingPin) return bowlingPin;
   const productHandle = productHandleRedirect(request);
   if (productHandle) return productHandle;
   if (!pathname.startsWith('/admin')) {
     await countAutomatedVisit(request);
-    return NextResponse.next();
+    const response = NextResponse.next();
+    if (isZhHkLocalePath(pathname)) {
+      response.headers.set('x-luux-locale', 'zh-HK');
+    }
+    return response;
   }
 
   const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
@@ -180,6 +185,7 @@ export const config = {
   matcher: [
     '/admin',
     '/admin/:path*',
+    '/uploads/products/:path*',
     '/((?!_next/static|_next/image|api/|uploads/|images/|favicon.ico).*)',
   ],
 };

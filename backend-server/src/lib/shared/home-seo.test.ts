@@ -10,5 +10,6 @@ describe('homePageDescription', () => {
       HOME_DESCRIPTION_FALLBACK,
     );
     assert.equal(homePageDescription('Custom staff copy for the homepage.'), 'Custom staff copy for the homepage.');
+    assert.doesNotMatch(HOME_DESCRIPTION_FALLBACK, /^replica/i);
   });
 });

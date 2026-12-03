@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { FEATURED_PRODUCT_SHORT_HANDLES } from '@shared/featured-products';
 import { apiGet, siteOrigin } from '@/lib/api';
 
 type SitemapPayload = {
@@ -51,5 +52,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const row of payload.products) entries.push(entry(row.path, parseLastModified(row.lastModified, fallback), 0.6, 'weekly'));
   for (const row of payload.pages)
     entries.push(entry(row.path, parseLastModified(row.lastModified, fallback), row.path.includes('/policies/') ? 0.5 : 0.55, 'monthly'));
+
+  entries.push(entry('/zh-HK', parseLastModified(payload.static[0]?.lastModified, fallback), 0.9, 'weekly'));
+  entries.push(entry('/zh-HK/collections', fallback, 0.75, 'weekly'));
+  for (const row of payload.collections) {
+  if (row.path === '/collections' || row.path === '/collections/all') continue;
+    entries.push(entry(`/zh-HK${row.path}`, parseLastModified(row.lastModified, fallback), 0.65, 'weekly'));
+  }
+  for (const handle of FEATURED_PRODUCT_SHORT_HANDLES) {
+    const productRow = payload.products.find((row) => row.path === `/products/${handle}`);
+    entries.push(
+      entry(`/zh-HK/products/${handle}`, parseLastModified(productRow?.lastModified, fallback), 0.6, 'weekly'),
+    );
+  }
+
   return entries;
 }

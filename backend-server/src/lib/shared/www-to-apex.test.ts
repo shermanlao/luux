@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  buildBowlingPinSlugLocation,
   buildLocaleStripLocation,
   buildWwwToApexLocation,
   publicOriginFromEnv,
   safeRedirectProto,
   wwwApexHostFromRequest,
 } from './www-to-apex';
+import { productHandleRedirectTarget } from './product-handle-redirects';
 
 describe('www to apex redirect location', () => {
   it('uses SITE_ORIGIN without port and keeps path and query', () => {
@@ -92,18 +92,13 @@ describe('www to apex redirect location', () => {
     assert.equal(buildLocaleStripLocation('/fr//evil.com', '', 'luuxmart.com', 'https', env), null);
   });
 
-  it('buildBowlingPinSlugLocation is a 301-safe https location', () => {
-    const env = publicOriginFromEnv('https://luuxmart.com', undefined);
-    const location = buildBowlingPinSlugLocation(
-      '/products/bowling-pin-pendant-lamp',
-      '',
-      'www.luuxmart.com',
-      'https',
-      env,
-    );
+  it('bowling-pin canonical slug does not loop through product handle redirects', () => {
+    assert.equal(productHandleRedirectTarget('/products/bowling-pin-pendant-lamp'), null);
     assert.equal(
-      location,
-      'https://luuxmart.com/products/led-pendant-lights-chandelier-mirror-lamp-home-kitchen-island-dining-living-room',
+      productHandleRedirectTarget(
+        '/products/led-pendant-lights-chandelier-mirror-lamp-home-kitchen-island-dining-living-room',
+      ),
+      '/products/bowling-pin-pendant-lamp',
     );
   });
 

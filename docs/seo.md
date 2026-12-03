@@ -1,11 +1,11 @@
 # Storefront SEO
 
-Canonical host is **https://luuxmart.com** (apex). `www` requests are redirected to apex in `frontend/src/middleware.ts`. Legacy locale prefixes (`/fr`, `/ko`, `/zh`, `/zh-HK`, `/en`, `/cn`, and nested paths) **301** to the matching English URL on apex.
+Canonical host is **https://luuxmart.com** (apex). `www` requests are redirected to apex in `frontend/src/middleware.ts`. Legacy locale prefixes (`/fr`, `/ko`, `/zh`, `/en`, `/cn`, and nested paths) **301** to the matching English URL on apex. **`/zh-HK`** and nested paths are served in Traditional Chinese (not redirected).
 
 ## Sitemap and robots
 
 - `GET /api/sitemap` (`backend-server/src/lib/sitemapPayload.ts`) returns each URL with `lastModified` from that row’s CMS `updatedAt` / `createdAt` (homepage from site settings).
-- `frontend/src/app/sitemap.ts` maps those timestamps into `sitemap.xml` (homepage URL uses a trailing slash).
+- `frontend/src/app/sitemap.ts` maps those timestamps into `sitemap.xml` (homepage URL uses a trailing slash) and adds `/zh-HK` routes for the homepage, collections, and featured products.
 - `frontend/src/app/robots.ts` allows public pages, disallows `/cart`, `/checkout`, `/account`, `/admin`, `/api/`, and `/search`, and points to `{SITE_ORIGIN}/sitemap.xml`.
 
 ## Metadata and schema
@@ -13,14 +13,17 @@ Canonical host is **https://luuxmart.com** (apex). `www` requests are redirected
 Helpers live in `frontend/src/lib/seo.ts`:
 
 - Per-route `generateMetadata` on home, collections, products, CMS pages, and policies (unique titles/descriptions, canonical URLs, Open Graph, Twitter).
-- Homepage canonical / `og:url` use **https://luuxmart.com/** (trailing slash). `pageCanonicalUrl('/')` already returns that string, but the Metadata API strips the slash on emit — `frontend/src/components/seo/HomepageUrlHead.tsx` renders explicit `<link rel="canonical">` and `<meta property="og:url">` on the homepage (see `app/page.tsx`; homepage `generateMetadata` omits those Metadata fields). Generic CMS homepage descriptions fall back to the replica Hong Kong retailer blurb in `backend-server/src/lib/shared/home-seo.ts` (also applied in `ensureSiteSettings` on boot).
+- Homepage title/description: `HOME_TITLE_FALLBACK` and `HOME_DESCRIPTION_FALLBACK` in `backend-server/src/lib/shared/home-seo.ts` (applied in `ensureSiteSettings` on boot when CMS values are still generic).
+- Homepage canonical / `og:url` use **https://luuxmart.com/** (trailing slash). `pageCanonicalUrl('/')` already returns that string, but the Metadata API strips the slash on emit — `frontend/src/components/seo/HomepageUrlHead.tsx` renders explicit `<link rel="canonical">` and `<meta property="og:url">` on the homepage (see `app/page.tsx`; homepage `generateMetadata` omits those Metadata fields). `/zh-HK` uses `LocaleUrlHead` with canonical `https://luuxmart.com/zh-HK`.
+- English/Chinese hreflang alternates on the homepage, collections, and featured product pages (`buildPageMetadata` `hreflangEnPath` / `hreflangZhPath`).
+- Product listing descriptions use curated copy for supplier-dump bodies (e.g. Cage id 45) and avoid leading with replica + price in meta (`product-seo.ts`, `productListingDescription`).
 - `/search` uses `noindex, nofollow` metadata.
 - `Organization` JSON-LD on the homepage; `Product` + `BreadcrumbList` on product pages. Product JSON-LD omits invalid Shopify option strings as `sku` (`jsonld-sku.ts`).
 - Cart, checkout, and account layouts set `robots: noindex`.
 
 ## Redirects
 
-`frontend/next.config.ts` permanent redirects include `/about`, `/contact`, `/shipping`, stale product handles, and the Shooting Star slug cleanup. `/products/bowling-pin-pendant-lamp` **301**s to the live Bowling Pin handle in middleware (typo slug remains a config **308**). Legacy product slugs for Cage, Egg, Pipe (wall/floor), and Smoke (ceiling) also **301** in `frontend/src/middleware.ts` via `backend-server/src/lib/shared/product-handle-redirects.ts` (same 301 pattern as Bowling Pin; not Next config **308**). `/favicon.ico` rewrites to `/images/luux-mark.jpg`.
+`frontend/next.config.ts` permanent redirects include `/about`, `/contact`, `/shipping`, stale product handles, and the Shooting Star slug cleanup. Bowling Pin typo slug **308**s to `/products/bowling-pin-pendant-lamp`. Long legacy product handles (featured set, Cage, Egg, Pipe, Smoke, etc.) **301** in `frontend/src/middleware.ts` via `backend-server/src/lib/shared/product-handle-redirects.ts` (one hop to short handles; canonical `/products/bowling-pin-pendant-lamp` does not redirect). Renamed Cage/Egg upload filenames **301** via `product-image-upload-redirects.ts` on `/uploads/products/*`. `/favicon.ico` rewrites to `/images/luux-mark.jpg`.
 
 ## IndexNow (Bing)
 
@@ -29,8 +32,8 @@ Helpers live in `frontend/src/lib/seo.ts`:
 
 ## Boot migrations
 
-`ensureSiteSettings` removes generic Threads/Pinterest homepages, fixes a bare Instagram root URL to `luuxlighting`, and maps stale Bowling Pin featured handles (`…-droplight-fxture` or `bowling-pin-pendant-lamp`) to the live product handle `led-pendant-lights-chandelier-mirror-lamp-home-kitchen-island-dining-living-room`.
+`ensureSiteSettings` removes generic Threads/Pinterest homepages, fixes a bare Instagram root URL to `luuxlighting`, sets homepage SEO title/description when still generic, and maps stale Bowling Pin featured handles to `bowling-pin-pendant-lamp`.
 
-`ensureProductCatalogMigrations` (same boot path as Shooting Star handle cleanup) renames Cage, Egg, Pipe wall/floor, and Smoke ceiling handles; strips Foscarini/Spokes from Cage `body_html`; adds Egg to the Table Lamp collection; unfeatures Spaceship and Andros; features Smoke ceiling and Feather wall for the homepage grid; and syncs `site.featured_handles` to published featured products.
+`ensureProductCatalogMigrations` renames short handles for the featured set, Cage, Egg, Pipe wall/floor, and Smoke ceiling; strips trailing `.spec-list` `<style>` blocks from `body_html` (shared CSS in `globals.css`); renames Cage/Egg product image files and `image.src`; strips Foscarini/Spokes from Cage `body_html`; adds Egg to the Table Lamp collection; syncs `site.featured_handles` to published featured products.
 
 Legal policy HTML migrations are documented in [Policy content migration](policy-content-migration.md).
