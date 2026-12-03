@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ADMIN_SESSION_COOKIE, safeAdminNextPath, verifySessionValue } from '@/lib/admin-session';
 import { redirectSameOrigin } from '@/lib/same-origin-redirect';
 import { visitorKind } from '@shared/visitorKind';
+import { buildProductHandleRedirectLocation } from '@shared/product-handle-redirects';
 import {
   buildBowlingPinSlugLocation,
   buildLocaleStripLocation,
@@ -47,6 +48,19 @@ function bowlingPinRedirect(request: NextRequest): NextResponse | null {
   const host = requestHost(request);
   if (!host) return null;
   const location = buildBowlingPinSlugLocation(
+    request.nextUrl.pathname,
+    request.nextUrl.search,
+    host,
+    request.headers.get('x-forwarded-proto'),
+    publicOriginFromEnv(),
+  );
+  return safePublicRedirect(request, location);
+}
+
+function productHandleRedirect(request: NextRequest): NextResponse | null {
+  const host = requestHost(request);
+  if (!host) return null;
+  const location = buildProductHandleRedirectLocation(
     request.nextUrl.pathname,
     request.nextUrl.search,
     host,
@@ -138,6 +152,8 @@ export async function middleware(request: NextRequest) {
   if (locale) return locale;
   const bowlingPin = bowlingPinRedirect(request);
   if (bowlingPin) return bowlingPin;
+  const productHandle = productHandleRedirect(request);
+  if (productHandle) return productHandle;
   if (!pathname.startsWith('/admin')) {
     await countAutomatedVisit(request);
     return NextResponse.next();

@@ -8,9 +8,21 @@ import HelpTip from '../models/HelpTip';
 import Page from '../models/Page';
 import Currency from '../models/Currency';
 import Product from '../models/Product';
+import ProductCollection from '../models/ProductCollection';
+import ProductImage from '../models/ProductImage';
 import ShippingRate from '../models/ShippingRate';
 import SiteSetting from '../models/SiteSetting';
 import Variant from '../models/Variant';
+import {
+  EGG_PRODUCT_ID,
+  FEATURE_PRODUCT_IDS,
+  migrateCageBodyHtml,
+  PRODUCT_HANDLE_RENAMES_BY_ID,
+  stripCageDesignerNames,
+  stripEggDesignerNames,
+  TABLE_LAMP_COLLECTION_ID,
+  UNFEATURE_PRODUCT_IDS,
+} from '../lib/shared/productCatalogMigration';
 import { migratePrivacyPolicyHtml, migrateRefundPolicyHtml, replaceLegacyContactEmail } from '../lib/shared/policyContentMigration';
 import { migrateTermsPolicyHtml } from '../lib/shared/termsPolicy';
 import { HOME_DESCRIPTION_FALLBACK, isGenericHomeSeoDescription } from '../lib/shared/home-seo';
@@ -959,6 +971,113 @@ const SHOOTING_STAR_OLD_HANDLE =
 const SHOOTING_STAR_NEW_HANDLE =
   'italian-designer-table-lamp-led-crystal-eye-of-the-sky-egg-shaped-lamps-living-bedroom-decor-light-night-projector';
 
+async function renameProductHandleById(
+  id: number,
+  oldHandle: string,
+  newHandle: string,
+): Promise<Product | null> {
+  let product = await Product.findByPk(id);
+  if (!product) {
+    product = await Product.findOne({ where: { handle: oldHandle } });
+  }
+  if (!product) return null;
+  if (product.handle === newHandle) return product;
+
+  const conflict = await Product.findOne({ where: { handle: newHandle } });
+  if (conflict && conflict.id !== product.id) {
+    console.warn(`ensureProductCatalogMigrations: handle ${newHandle} already used by product ${conflict.id}`);
+    return product;
+  }
+
+  product.handle = newHandle;
+  await product.save();
+  return product;
+}
+
+async function ensureEggTableLampCollection(): Promise<void> {
+  const egg = await Product.findByPk(EGG_PRODUCT_ID);
+  if (!egg) return;
+  const existing = await ProductCollection.findOne({
+    where: { product_id: EGG_PRODUCT_ID, collection_id: TABLE_LAMP_COLLECTION_ID },
+  });
+  if (!existing) {
+    await ProductCollection.create({
+      product_id: EGG_PRODUCT_ID,
+      collection_id: TABLE_LAMP_COLLECTION_ID,
+    });
+  }
+}
+
+async function ensureCageEggContentMigrations(): Promise<void> {
+  const cage = await Product.findByPk(45);
+  if (cage) {
+    const nextBody = migrateCageBodyHtml(cage.body_html);
+    if (nextBody !== cage.body_html) {
+      cage.body_html = nextBody;
+      await cage.save();
+    }
+    const images = await ProductImage.findAll({ where: { product_id: cage.id } });
+    for (const image of images) {
+      const alt = image.alt || '';
+      const nextAlt = stripCageDesignerNames(alt);
+      if (nextAlt !== alt) {
+        image.alt = nextAlt;
+        await image.save();
+      }
+    }
+  }
+
+  const egg = await Product.findByPk(EGG_PRODUCT_ID);
+  if (!egg) return;
+  let eggChanged = false;
+  const nextBody = stripEggDesignerNames(egg.body_html);
+  if (nextBody !== egg.body_html) {
+    egg.body_html = nextBody;
+    eggChanged = true;
+  }
+  const images = await ProductImage.findAll({ where: { product_id: egg.id } });
+  for (const image of images) {
+    const alt = image.alt || '';
+    const nextAlt = stripEggDesignerNames(alt);
+    if (nextAlt !== alt) {
+      image.alt = nextAlt;
+      await image.save();
+    }
+  }
+  if (eggChanged) await egg.save();
+}
+
+async function ensureHomepageFeaturedMigrations(): Promise<void> {
+  for (const id of UNFEATURE_PRODUCT_IDS) {
+    const product = await Product.findByPk(id);
+    if (!product || !product.featured) continue;
+    product.featured = false;
+    await product.save();
+  }
+
+  for (const id of FEATURE_PRODUCT_IDS) {
+    const product = await Product.findByPk(id);
+    if (!product || !product.published || product.featured) continue;
+    if (product.handle.includes('-copy')) continue;
+    product.featured = true;
+    await product.save();
+  }
+
+  const site = await SiteSetting.findByPk(1);
+  if (!site) return;
+  const featuredProducts = await Product.findAll({
+    where: { published: true, featured: true },
+    attributes: ['handle'],
+    order: [['id', 'ASC']],
+  });
+  const handles = featuredProducts.map((row) => row.handle);
+  const current = parseFeaturedHandles(site.featured_handles);
+  if (JSON.stringify(current) !== JSON.stringify(handles)) {
+    site.featured_handles = JSON.stringify(handles);
+    await site.save();
+  }
+}
+
 export async function ensureProductCatalogMigrations(): Promise<void> {
   const shooting = await Product.findOne({ where: { handle: SHOOTING_STAR_OLD_HANDLE } });
   if (shooting) {
@@ -970,6 +1089,14 @@ export async function ensureProductCatalogMigrations(): Promise<void> {
     spaceship.title = spaceship.title.replace('Tension WIre', 'Tension Wire');
     await spaceship.save();
   }
+
+  for (const row of PRODUCT_HANDLE_RENAMES_BY_ID) {
+    await renameProductHandleById(row.id, row.oldHandle, row.newHandle);
+  }
+
+  await ensureCageEggContentMigrations();
+  await ensureEggTableLampCollection();
+  await ensureHomepageFeaturedMigrations();
 }
 
 export async function ensureMarketingFinanceColumns(): Promise<void> {
