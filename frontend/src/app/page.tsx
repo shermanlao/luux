@@ -5,7 +5,7 @@ import HomepageUrlHead from '@/components/seo/HomepageUrlHead';
 import JsonLd from '@/components/seo/JsonLd';
 import ShopFacts from '@/components/shop/ShopFacts';
 import { loadFeatured, loadSite } from '@/lib/api';
-import { buildPageMetadata, homePageDescription, organizationJsonLd } from '@/lib/seo';
+import { buildPageMetadata, homePageDescription, HOME_TITLE_FALLBACK, organizationJsonLd } from '@/lib/seo';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { site } = await loadSite().catch(() => ({
@@ -13,9 +13,11 @@ export async function generateMetadata(): Promise<Metadata> {
   }));
   const metadata = buildPageMetadata({
     path: '/',
-    title: site.seo_title?.trim() || 'LUUX',
+    title: site.seo_title?.trim() || HOME_TITLE_FALLBACK,
     description: homePageDescription(site.seo_description || ''),
     image: site.hero_image || '/images/luux-mark.jpg',
+    hreflangEnPath: '/',
+    hreflangZhPath: '/zh-HK',
   });
   const { alternates: _alternates, ...withoutAlternates } = metadata;
   const openGraph = metadata.openGraph;

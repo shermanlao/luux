@@ -1,5 +1,7 @@
+export const HOME_TITLE_FALLBACK = 'Modern Decorative Lighting in Hong Kong';
+
 export const HOME_DESCRIPTION_FALLBACK =
-  'Replica modern lighting from a Hong Kong retailer — pendant, wall, table, floor, and ceiling lamps.';
+  'Modern decorative lighting from a Hong Kong retailer — pendant, wall, table, floor, and ceiling lamps.';
 
 const GENERIC_HOME_DESCRIPTIONS = new Set([
   'Modern lighting for living spaces.',

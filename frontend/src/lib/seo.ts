@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import type { Product, SiteSettings } from './types';
 import { siteOrigin } from './api';
 import { listingVariant } from './variants';
-import { homePageDescription } from '@shared/home-seo';
+import { curatedProductListingDescription, looksLikeSupplierSeoDump } from '@shared/product-seo';
+import { homePageDescription, HOME_TITLE_FALLBACK } from '@shared/home-seo';
 import { jsonLdSku } from '@shared/jsonld-sku';
 
 export const SHOP_FACTS_BLURB =
@@ -60,13 +61,21 @@ export function stripHtml(html: string): string {
 }
 
 export function productListingDescription(product: Product): string {
+  const curated = curatedProductListingDescription(product);
+  if (curated) return curated;
   const prose = stripHtml(product.body_html);
-  if (prose.length >= 80 && !/^(\||\d|ø|sku|watt|voltage|material)/i.test(prose.slice(0, 40))) {
+  if (
+    prose.length >= 80 &&
+    !looksLikeSupplierSeoDump(prose) &&
+    !/^(\||\d|ø|sku|watt|voltage|material)/i.test(prose.slice(0, 40))
+  ) {
     return prose.slice(0, 155);
   }
-  const type = product.product_type ? ` ${product.product_type.toLowerCase()}` : ' lighting';
-  return `${product.title} — replica${type} from LUUX in Hong Kong. From HK$${product.price} in Hong Kong dollars with standard local delivery included where shown at checkout.`;
+  const type = product.product_type ? product.product_type.toLowerCase() : 'lighting';
+  return `${product.title} — ${type} from LUUX in Hong Kong.`;
 }
+
+export { HOME_TITLE_FALLBACK };
 
 export function productIsSpecHeavy(product: Product): boolean {
   const text = stripHtml(product.body_html);
@@ -83,19 +92,33 @@ export function buildPageMetadata({
   description,
   image,
   index = true,
+  locale = 'en',
+  hreflangEnPath,
+  hreflangZhPath,
 }: {
   path: string;
   title: string;
   description: string;
   image?: string;
   index?: boolean;
+  locale?: 'en' | 'zh-HK';
+  hreflangEnPath?: string;
+  hreflangZhPath?: string;
 }): Metadata {
   const url = pageCanonicalUrl(path);
   const images = image ? [{ url: absoluteUrl(image) }] : undefined;
+  const languages: Record<string, string> | undefined =
+    hreflangEnPath && hreflangZhPath
+      ? {
+          en: absoluteUrl(hreflangEnPath),
+          'zh-HK': absoluteUrl(hreflangZhPath),
+          'x-default': absoluteUrl(hreflangEnPath),
+        }
+      : undefined;
   return {
     title,
     description,
-    alternates: canonicalPath(path),
+    alternates: languages ? { canonical: url, languages } : canonicalPath(path),
     robots: index ? { index: true, follow: true } : { index: false, follow: false },
     openGraph: {
       type: 'website',

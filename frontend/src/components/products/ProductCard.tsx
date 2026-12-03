@@ -7,11 +7,11 @@ import AddToCartDialog from '@/components/products/AddToCartDialog';
 import { useCurrency } from '@/lib/currency';
 import type { Product } from '@/lib/types';
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product, hrefPrefix = '/products' }: { product: Product; hrefPrefix?: string }) {
   const { format } = useCurrency();
   const [open, setOpen] = useState(false);
   const image = product.images[0]?.src || '/images/luux-mark.svg';
-  const href = `/products/${product.handle}`;
+  const href = `${hrefPrefix}/${product.handle}`;
 
   return (
     <article className="group">

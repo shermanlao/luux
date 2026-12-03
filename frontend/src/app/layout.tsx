@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/layout/Header';
@@ -74,9 +75,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   } catch {
     /* keep defaults */
   }
+  const headerStore = await headers();
+  const locale = headerStore.get('x-luux-locale') === 'zh-HK' ? 'zh-HK' : 'en';
 
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body className={`${inter.className} bg-white text-[#12080c]`}>
         <CurrencyProvider>
           <CartProvider>

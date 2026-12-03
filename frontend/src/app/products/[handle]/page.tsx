@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ProductPageContent from '@/components/products/ProductPageContent';
 import { loadProduct } from '@/lib/api';
+import { isFeaturedProductHandle } from '@shared/featured-products';
 import { buildPageMetadata, productListingDescription } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
@@ -15,6 +16,9 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
       title: product.title,
       description,
       image,
+      ...(isFeaturedProductHandle(handle)
+        ? { hreflangEnPath: `/products/${handle}`, hreflangZhPath: `/zh-HK/products/${handle}` }
+        : {}),
     });
   } catch {
     return {};

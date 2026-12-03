@@ -22,25 +22,6 @@ const SPEC_LABELS = [
   'Size',
 ] as const;
 
-const SPEC_STYLE = `  .spec-list {
-    max-width: 600px; /* adjust as needed */
-  }
-  .spec-row {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 8px;
-  }
-  .spec-label {
-    width: 140px;          /* fixed width for alignment */
-    flex-shrink: 0;
-    color: #000;
-  }
-  .spec-value {
-    color: #333333;
-    text-align: left;      /* or right if you prefer values right-aligned */
-    flex-grow: 1;
-  }`;
-
 const LABEL_ALIASES: Record<string, string> = {
   material: 'Material',
   colour: 'Colour',
@@ -304,7 +285,7 @@ export function buildSpecHtml(rows: SpecRow[]): string {
   }
   const lines = SPEC_LABELS.map((label) => specRowHtml(label, values.get(label) || 'N/A'));
   for (const extra of extras.slice(0, 8)) lines.push(specRowHtml(extra.label, extra.value));
-  return `<div class="spec-list">\n${lines.join('\n')}\n<style>\n${SPEC_STYLE}\n</style>\n\n\n</div>\n`;
+  return `<div class="spec-list">\n${lines.join('\n')}\n\n\n</div>\n`;
 }
 
 function money(value: unknown, cents = false): string {

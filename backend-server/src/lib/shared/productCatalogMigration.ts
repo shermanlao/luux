@@ -48,6 +48,29 @@ export function textContainsTbd(html: string): boolean {
 
 export const PRODUCT_HANDLE_RENAMES_BY_ID: ReadonlyArray<{ id: number; newHandle: string; oldHandle: string }> = [
   {
+    id: 2,
+    oldHandle:
+      'nordic-postmodern-glass-led-pendant-light-luxury-suspension-lamp-for-living-room-kitchen-dining-room-loft-home-decor',
+    newHandle: 'oboe-pendant-lamp',
+  },
+  {
+    id: 4,
+    oldHandle:
+      'modern-solid-wood-resin-pendant-light-chinese-japanese-nordic-creative-retro-branch-lamp-for-dining-kitchen-island-wooden-lamp',
+    newHandle: 'laputa-pendant-lamp',
+  },
+  {
+    id: 5,
+    oldHandle:
+      'creative-design-red-line-lamp-restaurant-chandelier-art-kitchen-lamp-tubular-suspension-lamp-led-long-glass-linear-lamp',
+    newHandle: 'conduit-pendant-lamp',
+  },
+  {
+    id: 7,
+    oldHandle: 'led-pendant-lights-chandelier-mirror-lamp-home-kitchen-island-dining-living-room',
+    newHandle: 'bowling-pin-pendant-lamp',
+  },
+  {
     id: 45,
     oldHandle:
       'foscarini-spokes-iron-birdcage-restaurant-pendant-light-designer-edition-luxury-bar-creative-living-room-pendant-light',
@@ -59,15 +82,37 @@ export const PRODUCT_HANDLE_RENAMES_BY_ID: ReadonlyArray<{ id: number; newHandle
       'japanese-design-akari-noguchi-yong-table-lamp-rice-paper-standing-lamp-bedroom-home-decor-study-living-room-bar-light-fixtures',
     newHandle: 'egg-table-lamp',
   },
+  {
+    id: 74,
+    oldHandle:
+      'retro-colorful-berry-glass-wall-lamp-french-shell-shape-background-wall-living-room-bedroom-bedside-interior-decoration-lamp',
+    newHandle: 'scarf-wall-lamp',
+  },
+  {
+    id: 78,
+    oldHandle:
+      'modern-color-balloon-ceiling-lights-childrens-bedroom-room-art-lamp-led-lights-for-room-room-decor-suspension-luminaire',
+    newHandle: 'balloon-ceiling-lamp',
+  },
+  {
+    id: 80,
+    oldHandle:
+      'led-feather-light-modern-minimalist-creative-leaf-shaped-design-lighting-for-living-room-sofa-corridor-bedroom-art-wall-lamp',
+    newHandle: 'feather-wall-lamp',
+  },
   { id: 18, oldHandle: 'pipe-table-lamp-copy-copy', newHandle: 'pipe-wall-lamp' },
   { id: 19, oldHandle: 'pipe-table-lamp-copy', newHandle: 'pipe-floor-lamp' },
   { id: 57, oldHandle: 'floating-smoke-pendant-lamp-copy', newHandle: 'smoke-ceiling-lamp' },
 ];
+
+export { stripTrailingSpecListStyle } from './spec-list-style';
 
 export const TABLE_LAMP_COLLECTION_ID = 4;
 export const EGG_PRODUCT_ID = 55;
 
 export const UNFEATURE_PRODUCT_IDS = [84, 85] as const;
 export const FEATURE_PRODUCT_IDS = [57, 80] as const;
-export const FEATHER_WALL_HANDLE =
-  'led-feather-light-modern-minimalist-creative-leaf-shaped-design-lighting-for-living-room-sofa-corridor-bedroom-art-wall-lamp';
+export const BOWLING_PIN_LONG_HANDLE =
+  'led-pendant-lights-chandelier-mirror-lamp-home-kitchen-island-dining-living-room';
+export const SCARF_LONG_HANDLE =
+  'retro-colorful-berry-glass-wall-lamp-french-shell-shape-background-wall-living-room-bedroom-bedside-interior-decoration-lamp';

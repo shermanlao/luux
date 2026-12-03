@@ -45,4 +45,5 @@ describe('productCatalogMigration', () => {
     assert.equal(textContainsTbd('<motion>Value: TBD</div>'), true);
     assert.equal(textContainsTbd('<div>Value: 5W</div>'), false);
   });
+
 });
