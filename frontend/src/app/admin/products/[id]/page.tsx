@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import AdminPageHeader from '@/components/admin/AdminPageHeader';
 import HelpButton from '@/components/admin/HelpButton';
@@ -11,6 +11,7 @@ import { TextInput } from '@/components/ui/FormField';
 import HtmlField from '@/components/ui/HtmlField';
 import ToggleSwitch from '@/components/ui/ToggleSwitch';
 import { showSaveNotice } from '@/components/ui/SaveNotice';
+import { formatAdminCollectionLabel, groupAdminCollections } from '@/lib/adminCollections';
 import { effectivePhotoTags, type OptionTag } from '@/lib/photoOptions';
 import type { Collection, Product, ProductOption, Variant } from '@/lib/types';
 
@@ -135,6 +136,8 @@ export default function AdminProductEditorPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [paying, setPaying] = useState(false);
+
+  const collectionGroups = useMemo(() => groupAdminCollections(collections), [collections]);
 
   useEffect(() => {
     fetch('/api/admin/collections')
@@ -548,21 +551,30 @@ export default function AdminProductEditorPage() {
         </div>
         <div>
           <p className="admin-field-label">Collections</p>
-          <div className="flex flex-wrap gap-3">
-            {collections.map((collection) => (
-              <label key={collection.id} className="text-sm">
-                <input
-                  type="checkbox"
-                  className="mr-1"
-                  checked={collectionIds.includes(collection.id)}
-                  onChange={(event) =>
-                    setCollectionIds((current) =>
-                      event.target.checked ? [...current, collection.id] : current.filter((id) => id !== collection.id)
-                    )
-                  }
-                />
-                {collection.title}
-              </label>
+          <div className="space-y-4">
+            {collectionGroups.map((group) => (
+              <div key={group.parent.id}>
+                <p className="text-xs font-medium tracking-wide text-gray-500">{group.parent.title}</p>
+                <div className="mt-2 flex flex-col gap-2 pl-1">
+                  {group.members.map((collection) => (
+                    <label key={collection.id} className="text-sm">
+                      <input
+                        type="checkbox"
+                        className="mr-2"
+                        checked={collectionIds.includes(collection.id)}
+                        onChange={(event) =>
+                          setCollectionIds((current) =>
+                            event.target.checked
+                              ? [...current, collection.id]
+                              : current.filter((id) => id !== collection.id)
+                          )
+                        }
+                      />
+                      {formatAdminCollectionLabel(collection)}
+                    </label>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </div>

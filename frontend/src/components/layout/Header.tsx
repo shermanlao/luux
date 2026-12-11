@@ -107,15 +107,26 @@ export default function Header({ collections, logo }: { collections: Collection[
                 >
                   ALL
                 </HelpLink>
-                {collections.map((collection) => (
-                  <HelpLink
-                    key={collection.id}
-                    helpKey="nav.shop"
-                    href={`/collections/${collection.handle}`}
-                    className="block px-4 py-2 text-xs tracking-widest hover:bg-gray-50"
-                  >
-                    {collection.title}
-                  </HelpLink>
+                {collections.map((parent) => (
+                  <div key={parent.id}>
+                    <HelpLink
+                      helpKey="nav.shop"
+                      href={`/collections/${parent.handle}`}
+                      className="block px-4 py-2 text-xs font-medium tracking-widest hover:bg-gray-50"
+                    >
+                      {parent.title}
+                    </HelpLink>
+                    {(parent.children || []).map((child) => (
+                      <HelpLink
+                        key={child.id}
+                        helpKey="nav.shop"
+                        href={`/collections/${child.handle}`}
+                        className="block px-4 py-2 pl-6 text-xs tracking-widest hover:bg-gray-50"
+                      >
+                        {child.title}
+                      </HelpLink>
+                    ))}
+                  </div>
                 ))}
               </div>
             ) : null}
@@ -194,15 +205,24 @@ export default function Header({ collections, logo }: { collections: Collection[
                 <HelpLink helpKey="nav.shop_all" href="/collections/all" className="hover:text-brand">
                   ALL
                 </HelpLink>
-                {collections.map((collection) => (
-                  <HelpLink
-                    key={collection.id}
-                    helpKey="nav.shop"
-                    href={`/collections/${collection.handle}`}
-                    className="hover:text-brand"
-                  >
-                    {collection.title}
-                  </HelpLink>
+                {collections.map((parent) => (
+                  <div key={parent.id} className="flex flex-col gap-3">
+                    <HelpLink helpKey="nav.shop" href={`/collections/${parent.handle}`} className="hover:text-brand">
+                      {parent.title}
+                    </HelpLink>
+                    <div className="flex flex-col gap-3 pl-3">
+                      {(parent.children || []).map((child) => (
+                        <HelpLink
+                          key={child.id}
+                          helpKey="nav.shop"
+                          href={`/collections/${child.handle}`}
+                          className="hover:text-brand"
+                        >
+                          {child.title}
+                        </HelpLink>
+                      ))}
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>

@@ -32,8 +32,10 @@ export type Product = {
   images: ProductImage[];
   options: ProductOption[];
   variants: Variant[];
-  collections: Array<{ id: number; title: string; handle: string }>;
+  collections: Array<CollectionRef & { parent?: CollectionRef | null }>;
 };
+
+export type CollectionRef = { id: number; title: string; handle: string };
 
 export type Collection = {
   id: number;
@@ -44,6 +46,9 @@ export type Collection = {
   sort_order: number;
   published: boolean;
   products_count: number;
+  parent_id: number | null;
+  parent?: CollectionRef | null;
+  children?: Collection[];
 };
 
 export type Page = {

@@ -4,6 +4,7 @@ import { ORDER_DETAIL_COLUMNS, PROFILE_COLUMNS } from '../lib/shared/address';
 import { hashPassword } from '../lib/adminPassword';
 import { DEFAULT_ADMIN_PASSWORD } from '../lib/shared/production-secrets';
 import AdminUser from '../models/AdminUser';
+import Collection from '../models/Collection';
 import HelpTip from '../models/HelpTip';
 import Page from '../models/Page';
 import Currency from '../models/Currency';
@@ -24,6 +25,14 @@ import {
   TABLE_LAMP_COLLECTION_ID,
   UNFEATURE_PRODUCT_IDS,
 } from '../lib/shared/productCatalogMigration';
+import {
+  FURNITURE_CHILD_SPECS,
+  FURNITURE_PARENT_HANDLE,
+  FURNITURE_PARENT_TITLE,
+  LIGHTING_CHILD_HANDLES,
+  LIGHTING_PARENT_HANDLE,
+  LIGHTING_PARENT_TITLE,
+} from '../lib/shared/collectionHierarchy';
 import { migratePrivacyPolicyHtml, migrateRefundPolicyHtml, replaceLegacyContactEmail } from '../lib/shared/policyContentMigration';
 import { migrateTermsPolicyHtml } from '../lib/shared/termsPolicy';
 import {
@@ -128,6 +137,8 @@ const HELP_TIPS: Array<{ helpKey: string; title: string; body: string }> = [
   { helpKey: 'admin.image.upload', title: 'Upload photo', body: 'Add a product photo from your computer.' },
   { helpKey: 'admin.collection.edit', title: 'Edit', body: 'Open or close this collection’s title, handle, and description.' },
   { helpKey: 'admin.collection.save', title: 'Save collection', body: 'Save this collection.' },
+  { helpKey: 'admin.collection.create', title: 'Add collection', body: 'Create a new shop collection. Choose a top-level parent when you want a subcategory.' },
+  { helpKey: 'admin.collection.parent', title: 'Parent collection', body: 'Top-level only. Subcategories sit under LIGHTING or another parent, not under another child.' },
   { helpKey: 'admin.page.edit', title: 'Edit', body: 'Open or close this page’s title and body.' },
   { helpKey: 'admin.page.body_view', title: 'Display', body: 'Switch the body between the HTML source and the page display.' },
   { helpKey: 'admin.page.save', title: 'Save page', body: 'Save this page text.' },
@@ -1120,6 +1131,98 @@ async function ensureHomepageFeaturedMigrations(): Promise<void> {
   if (JSON.stringify(current) !== JSON.stringify(handles)) {
     site.featured_handles = JSON.stringify(handles);
     await site.save();
+  }
+}
+
+export async function ensureCollectionParentColumn(): Promise<void> {
+  const queryInterface = sequelize.getQueryInterface();
+  const table = await queryInterface.describeTable('collections').catch(() => null);
+  if (!table) return;
+  if (!table.parent_id) {
+    await queryInterface.addColumn('collections', 'parent_id', {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+      defaultValue: null,
+      references: { model: 'collections', key: 'id' },
+      onDelete: 'SET NULL',
+      onUpdate: 'CASCADE',
+    });
+  }
+}
+
+export async function ensureCollectionHierarchySeed(): Promise<void> {
+  const [lighting] = await Collection.findOrCreate({
+    where: { handle: LIGHTING_PARENT_HANDLE },
+    defaults: {
+      title: LIGHTING_PARENT_TITLE,
+      handle: LIGHTING_PARENT_HANDLE,
+      description: '',
+      image: '',
+      sort_order: 0,
+      published: true,
+      parent_id: null,
+    },
+  });
+  if (lighting.parent_id != null) {
+    lighting.parent_id = null;
+    await lighting.save();
+  }
+  if (lighting.title !== LIGHTING_PARENT_TITLE) {
+    lighting.title = LIGHTING_PARENT_TITLE;
+    await lighting.save();
+  }
+
+  const [furniture] = await Collection.findOrCreate({
+    where: { handle: FURNITURE_PARENT_HANDLE },
+    defaults: {
+      title: FURNITURE_PARENT_TITLE,
+      handle: FURNITURE_PARENT_HANDLE,
+      description: '',
+      image: '',
+      sort_order: 100,
+      published: false,
+      parent_id: null,
+    },
+  });
+  if (furniture.parent_id != null) {
+    furniture.parent_id = null;
+    await furniture.save();
+  }
+  if (furniture.title !== FURNITURE_PARENT_TITLE) {
+    furniture.title = FURNITURE_PARENT_TITLE;
+    await furniture.save();
+  }
+
+  for (const handle of LIGHTING_CHILD_HANDLES) {
+    const child = await Collection.findOne({ where: { handle } });
+    if (!child) continue;
+    if (child.parent_id !== lighting.id) {
+      child.parent_id = lighting.id;
+      await child.save();
+    }
+  }
+
+  for (const spec of FURNITURE_CHILD_SPECS) {
+    const [child] = await Collection.findOrCreate({
+      where: { handle: spec.handle },
+      defaults: {
+        title: spec.title,
+        handle: spec.handle,
+        description: '',
+        image: '',
+        sort_order: 0,
+        published: false,
+        parent_id: furniture.id,
+      },
+    });
+    if (child.parent_id !== furniture.id) {
+      child.parent_id = furniture.id;
+      await child.save();
+    }
+    if (spec.handle === 'table' && child.title !== 'TABLE') {
+      child.title = 'TABLE';
+      await child.save();
+    }
   }
 }
 
