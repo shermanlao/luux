@@ -10,7 +10,8 @@ Staff pages under `/admin` fill the width beside the left menu. Settings and Int
 - `.btn-danger` — red border
 - `.input-field` / `.select-field`
 - `.card-panel` / `.table-wrap` / `.empty-state` / `.spinner`
-- The product list search box (`admin.product.search`) and collection menu (`admin.product.filter_collection`) sit to the left of Add product.
+- The product list search box (`admin.product.search`) and grouped collection menu (`admin.product.filter_collection`) sit to the left of Add product. Parent picks include subcategory lamps; subcategory picks are exact.
+- The product table includes a Collections column with parent-qualified labels (same as the product editor).
 - Admin product headings (`admin.product.sort_title`, `admin.product.sort_price`, `admin.product.sort_variants`, `admin.product.sort_featured`) sort that table. An arrow marks the active column. The first Featured click lists featured lamps first. Each row has a Featured switch (`admin.product.featured`) that shows or hides that lamp on the homepage.
 - `.select-field` — product option dropdowns on the product page and the add-to-cart dialog
 - Brand mint: `#7A9E8F` (`brand` in Tailwind)

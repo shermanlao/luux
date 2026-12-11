@@ -9,7 +9,13 @@ import Button from '@/components/ui/Button';
 import ToggleSwitch from '@/components/ui/ToggleSwitch';
 import { formatHkd } from '@shared/slugify';
 import type { AdminTableColumn } from '@/components/ui/AdminTable';
+import {
+  formatAdminCollectionLabel,
+  formatAdminProductCollectionsCell,
+  groupAdminCollections,
+} from '@/lib/adminCollections';
 import type { Collection, Product } from '@/lib/types';
+import { productMatchesAdminCollectionFilter } from '@shared/collectionHierarchy';
 
 type SortKey = 'title' | 'price' | 'variants' | 'featured';
 type SortDir = 'asc' | 'desc';
@@ -52,10 +58,18 @@ export default function AdminProductsPage() {
     };
   }, []);
 
+  const collectionGroups = useMemo(() => groupAdminCollections(collections), [collections]);
+
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase();
+    const filterId = collectionId ? Number(collectionId) : 0;
     const filtered = products.filter((product) => {
-      if (collectionId && !product.collections.some((collection) => String(collection.id) === collectionId)) return false;
+      if (
+        filterId &&
+        !productMatchesAdminCollectionFilter(product.collections, filterId, collections)
+      ) {
+        return false;
+      }
       if (needle && !product.title.toLowerCase().includes(needle)) return false;
       return true;
     });
@@ -65,7 +79,7 @@ export default function AdminProductsPage() {
       if (delta !== 0) return sort.dir === 'asc' ? delta : -delta;
       return b.id - a.id;
     });
-  }, [collectionId, products, query, sort]);
+  }, [collectionId, collections, products, query, sort]);
 
   function toggleSort(key: SortKey) {
     setSort((current) => {
@@ -122,7 +136,7 @@ export default function AdminProductsPage() {
               title={searchTip || undefined}
             />
             <select
-              className="select-field w-44"
+              className="select-field w-64 max-w-full"
               value={collectionId}
               onChange={(event) => setCollectionId(event.target.value)}
               aria-label="Collection"
@@ -130,10 +144,14 @@ export default function AdminProductsPage() {
               title={collectionTip || undefined}
             >
               <option value="">All collections</option>
-              {collections.map((collection) => (
-                <option key={collection.id} value={collection.id}>
-                  {collection.title}
-                </option>
+              {collectionGroups.map((group) => (
+                <optgroup key={group.parent.id} label={group.parent.title}>
+                  {group.members.map((collection) => (
+                    <option key={collection.id} value={collection.id}>
+                      {formatAdminCollectionLabel(collection)}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
             <Button helpKey="admin.product.new" href="/admin/products/new">
@@ -145,6 +163,7 @@ export default function AdminProductsPage() {
       <AdminTable
         columns={[
           sortColumn('title', 'Product', 'admin.product.sort_title'),
+          { id: 'collections', label: 'Collections' },
           sortColumn('price', 'Price', 'admin.product.sort_price'),
           sortColumn('variants', 'Variants', 'admin.product.sort_variants'),
           sortColumn('featured', 'Featured', 'admin.product.sort_featured'),
@@ -170,6 +189,9 @@ export default function AdminProductsPage() {
                   )}
                   <span>{product.title}</span>
                 </HelpLink>
+              </td>
+              <td className="px-6 py-3 text-sm text-gray-600">
+                {formatAdminProductCollectionsCell(product.collections)}
               </td>
               <td className="px-6 py-3">{formatHkd(product.price)}</td>
               <td className="px-6 py-3">{product.variants.length}</td>
