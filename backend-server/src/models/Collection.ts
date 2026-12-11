@@ -9,6 +9,9 @@ class Collection extends Model {
   declare image: string;
   declare sort_order: number;
   declare published: boolean;
+  declare parent_id: number | null;
+  declare parent?: Collection | null;
+  declare children?: Collection[];
 }
 
 Collection.init(
@@ -20,6 +23,7 @@ Collection.init(
     image: { type: DataTypes.STRING, allowNull: false, defaultValue: '' },
     sort_order: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
     published: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    parent_id: { type: DataTypes.INTEGER, allowNull: true, defaultValue: null },
   },
   { sequelize, modelName: 'Collection', tableName: 'collections' }
 );

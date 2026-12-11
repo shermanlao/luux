@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import ProductCard from '@/components/products/ProductCard';
 import JsonLd from '@/components/seo/JsonLd';
 import { loadCollection, loadSite } from '@/lib/api';
+import { collectionBreadcrumbItems } from '@/lib/collections';
 import { breadcrumbJsonLd, buildPageMetadata, collectionDescription } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
@@ -29,11 +30,9 @@ export default async function CollectionPage({ params }: { params: Promise<{ han
     return (
       <div className="w-full px-6 py-10 md:px-10">
         <JsonLd
-          data={breadcrumbJsonLd([
-            { name: 'Home', path: '/' },
-            { name: 'Collections', path: '/collections' },
-            { name: collection.title, path: `/collections/${collection.handle}` },
-          ])}
+          data={breadcrumbJsonLd(
+            collectionBreadcrumbItems(collection, { home: 'Home', collections: 'Collections' })
+          )}
         />
         <p className="text-xs tracking-widest text-gray-500">COLLECTIONS</p>
         <h1 className="mt-2 text-3xl">{collection.title}</h1>

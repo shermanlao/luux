@@ -4,6 +4,7 @@ import ProductCard from '@/components/products/ProductCard';
 import JsonLd from '@/components/seo/JsonLd';
 import { loadCollection } from '@/lib/api';
 import { breadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
+import { collectionBreadcrumbItems } from '@/lib/collections';
 import {
   ZH_HK_BREADCRUMB_COLLECTIONS,
   ZH_HK_BREADCRUMB_HOME,
@@ -41,11 +42,13 @@ export default async function ZhCollectionPage({ params }: { params: Promise<{ h
     return (
       <div className="w-full px-6 py-10 md:px-10">
         <JsonLd
-          data={breadcrumbJsonLd([
-            { name: ZH_HK_BREADCRUMB_HOME, path: '/zh-HK' },
-            { name: ZH_HK_BREADCRUMB_COLLECTIONS, path: '/zh-HK/collections' },
-            { name: collection.title, path: `/zh-HK/collections/${collection.handle}` },
-          ])}
+          data={breadcrumbJsonLd(
+            collectionBreadcrumbItems(
+              collection,
+              { home: ZH_HK_BREADCRUMB_HOME, collections: ZH_HK_BREADCRUMB_COLLECTIONS },
+              '/zh-HK'
+            )
+          )}
         />
         <p className="text-xs tracking-widest text-gray-500">{ZH_HK_COLLECTION_LABEL}</p>
         <h1 className="mt-2 text-3xl">{collection.title}</h1>

@@ -89,19 +89,39 @@ export function serializeProduct(
       .sort((a, b) => a.position - b.position)
       .map(serializeOption),
     variants: variants.map((variant) => serializeVariant(variant, extra)),
-    collections: (product.collections || []).map((row) => ({
-      id: row.id,
-      title: row.title,
-      handle: row.handle,
-    })),
+    collections: (product.collections || []).map((row) => serializeProductCollectionRef(row)),
     collection_handles: extra?.collection_handles,
   };
 }
 
+function serializeCollectionParent(collection: Collection & { parent?: Collection | null }) {
+  if (!collection.parent) return null;
+  return {
+    id: collection.parent.id,
+    title: collection.parent.title,
+    handle: collection.parent.handle,
+  };
+}
+
+export type SerializedCollection = {
+  id: number;
+  title: string;
+  handle: string;
+  description: string;
+  image: string;
+  sort_order: number;
+  published: boolean;
+  parent_id: number | null;
+  parent: { id: number; title: string; handle: string } | null;
+  products_count: number;
+  children?: SerializedCollection[];
+};
+
 export function serializeCollection(
-  collection: Collection & { products?: Product[] },
-  productCount?: number
-) {
+  collection: Collection & { products?: Product[]; parent?: Collection | null; children?: Collection[] },
+  productCount?: number,
+  extra?: { children?: SerializedCollection[] }
+): SerializedCollection {
   return {
     id: collection.id,
     title: collection.title,
@@ -110,7 +130,19 @@ export function serializeCollection(
     image: collection.image,
     sort_order: collection.sort_order,
     published: collection.published,
+    parent_id: collection.parent_id ?? null,
+    parent: serializeCollectionParent(collection),
     products_count: productCount ?? collection.products?.length ?? 0,
+    ...(extra?.children ? { children: extra.children } : {}),
+  };
+}
+
+export function serializeProductCollectionRef(collection: Collection & { parent?: Collection | null }) {
+  return {
+    id: collection.id,
+    title: collection.title,
+    handle: collection.handle,
+    parent: serializeCollectionParent(collection),
   };
 }
 
@@ -305,5 +337,8 @@ export const PRODUCT_INCLUDE = [
   { association: 'images' },
   { association: 'options' },
   { association: 'variants' },
-  { association: 'collections' },
+  {
+    association: 'collections',
+    include: [{ association: 'parent', attributes: ['id', 'title', 'handle', 'published'], required: false }],
+  },
 ];

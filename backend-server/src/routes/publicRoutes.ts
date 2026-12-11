@@ -27,6 +27,7 @@ import { visitorKind } from '../lib/shared/visitorKind';
 import { productSearchOperator, productSearchPattern } from '../lib/shared/product-search';
 import { countryFromIp, visitorIp } from '../lib/visitorCountry';
 import { buildSitemapPayload } from '../lib/sitemapPayload';
+import { loadPublicCollectionByHandle, serializePublicCollectionTree } from '../lib/collectionQueries';
 import { dbDialect } from '../database';
 import Currency from '../models/Currency';
 
@@ -63,31 +64,16 @@ router.get(
   asyncHandler(async (_req, res) => {
     const site = await SiteSetting.findByPk(1);
     if (!site) return notFound(res, 'Site');
-    const collections = await Collection.findAll({
-      where: { published: true },
-      order: [
-        ['sort_order', 'ASC'],
-        ['id', 'ASC'],
-      ],
-    });
-    res.json({ site: serializeSite(site), collections: collections.map((row) => serializeCollection(row)) });
+    const collections = await serializePublicCollectionTree(false);
+    res.json({ site: serializeSite(site), collections });
   })
 );
 
 router.get(
   '/collections',
   asyncHandler(async (_req, res) => {
-    const collections = await Collection.findAll({
-      where: { published: true },
-      order: [
-        ['sort_order', 'ASC'],
-        ['id', 'ASC'],
-      ],
-      include: [{ association: 'products', where: { published: true }, required: false, attributes: ['id'] }],
-    });
-    res.json({
-      collections: collections.map((row) => serializeCollection(row as Collection & { products?: Product[] })),
-    });
+    const collections = await serializePublicCollectionTree(true);
+    res.json({ collections });
   })
 );
 
@@ -116,22 +102,13 @@ router.get(
       });
       return;
     }
-    const collection = await Collection.findOne({
-      where: { handle: req.params.handle, published: true },
-      include: [
-        {
-          association: 'products',
-          where: { published: true },
-          required: false,
-          include: PRODUCT_INCLUDE,
-        },
-      ],
+    const loaded = await loadPublicCollectionByHandle(req.params.handle);
+    if (!loaded) return notFound(res, 'Collection');
+    const { collection, products } = loaded;
+    res.json({
+      collection: serializeCollection(collection, products.length),
+      products: products.map((product) => serializeProduct(product)),
     });
-    if (!collection) return notFound(res, 'Collection');
-    const products = ((collection as Collection & { products?: Product[] }).products || []).map((product) =>
-      serializeProduct(product)
-    );
-    res.json({ collection: serializeCollection(collection, products.length), products });
   })
 );
 

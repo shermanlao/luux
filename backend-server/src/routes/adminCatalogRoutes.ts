@@ -6,6 +6,7 @@ import { editProductPhotoFile, saveProductImageDataUrl } from '../lib/productPho
 import { slugify } from '../lib/shared/slugify';
 import { importProductFromUrl } from '../lib/productImport';
 import { normalizeOptionTags, syncVariantPhotos } from '../lib/photoOptions';
+import { parentValidationMessage, validateCollectionParentChange } from '../lib/collectionAdmin';
 import { PRODUCT_INCLUDE, serializeCollection, serializeImage, serializeProduct, serializeVariant } from '../lib/serialize';
 import Collection from '../models/Collection';
 import Product from '../models/Product';
@@ -360,7 +361,10 @@ router.get(
   '/collections',
   asyncHandler(async (_req, res) => {
     const collections = await Collection.findAll({
-      include: [{ association: 'products', attributes: ['id'] }],
+      include: [
+        { association: 'products', attributes: ['id'] },
+        { association: 'parent', attributes: ['id', 'title', 'handle'], required: false },
+      ],
       order: [
         ['sort_order', 'ASC'],
         ['id', 'ASC'],
@@ -369,6 +373,30 @@ router.get(
     res.json({
       collections: collections.map((row) => serializeCollection(row as Collection & { products?: Product[] })),
     });
+  })
+);
+
+router.post(
+  '/collections',
+  asyncHandler(async (req, res) => {
+    const body = req.body || {};
+    const title = clip(body.title);
+    if (!title) return res.status(400).json({ error: 'Title is required.' });
+    const handle = slugify(String(body.handle || title));
+    const { parentId, error } = await validateCollectionParentChange(undefined, body.parent_id);
+    if (error) return res.status(400).json({ error: parentValidationMessage(error) });
+    const existing = await Collection.findOne({ where: { handle } });
+    if (existing) return res.status(400).json({ error: 'A collection with this handle already exists.' });
+    const collection = await Collection.create({
+      title,
+      handle,
+      description: String(body.description || ''),
+      image: String(body.image || ''),
+      sort_order: Number(body.sort_order) || 0,
+      published: Boolean(body.published),
+      parent_id: parentId,
+    });
+    res.status(201).json({ collection: serializeCollection(collection) });
   })
 );
 
@@ -384,6 +412,11 @@ router.put(
     if (body.image != null) collection.image = String(body.image);
     if (body.sort_order != null) collection.sort_order = Number(body.sort_order) || 0;
     if (body.published != null) collection.published = Boolean(body.published);
+    if (body.parent_id !== undefined) {
+      const { parentId, error } = await validateCollectionParentChange(collection.id, body.parent_id);
+      if (error) return res.status(400).json({ error: parentValidationMessage(error) });
+      collection.parent_id = parentId;
+    }
     await collection.save();
     if (Array.isArray(body.product_ids)) {
       await ProductCollection.destroy({ where: { collection_id: collection.id } });

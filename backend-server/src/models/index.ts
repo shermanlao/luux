@@ -15,6 +15,8 @@ import {
   ensureShippingRates,
   ensureShippingRateUpdates,
   ensureProductCatalogMigrations,
+  ensureCollectionParentColumn,
+  ensureCollectionHierarchySeed,
   ensureMarketingFinanceColumns,
   ensureSiteSettings,
   upsertHelpTips,
@@ -68,6 +70,9 @@ Collection.belongsToMany(Product, {
   as: 'products',
 });
 
+Collection.belongsTo(Collection, { foreignKey: 'parent_id', as: 'parent' });
+Collection.hasMany(Collection, { foreignKey: 'parent_id', as: 'children' });
+
 Customer.hasMany(Order, { foreignKey: 'customer_id', as: 'orders' });
 Order.belongsTo(Customer, { foreignKey: 'customer_id', as: 'customer' });
 Order.hasMany(OrderItem, { foreignKey: 'order_id', as: 'items', onDelete: 'CASCADE' });
@@ -95,6 +100,8 @@ async function syncDatabase() {
     await ensureMarketingFinanceColumns();
     await ensurePaymentTestProduct();
     await ensureProductCatalogMigrations();
+    await ensureCollectionParentColumn();
+    await ensureCollectionHierarchySeed();
     await ensureDefaultPages();
     console.log('All models were synchronized successfully.');
     void (async () => {

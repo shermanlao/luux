@@ -1,6 +1,7 @@
 # LUUX guides
 
 - [Admin](docs/admin.md) — staff login, products, collections, pages, shipping, orders, messages, email, and shop chat
+- [Collection hierarchy](docs/collection-hierarchy.md) — two-level Lighting / Furniture parents, boot seed, and public aggregation
 - [Terms policy migration](docs/terms-policy.md) — boot-time dedupe and Section 4 updates for `/policies/terms-of-service`
 - [Policy content migration](docs/policy-content-migration.md) — refund dedupe, email cleanup, and Shopify removal on legal pages
 - [SEO](docs/seo.md) — sitemap, canonical host, metadata, schema, and redirects

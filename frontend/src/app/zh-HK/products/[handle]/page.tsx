@@ -33,7 +33,7 @@ export default async function ZhProductPage({ params }: { params: Promise<{ hand
   }
   try {
     const { product } = await loadProduct(handle);
-    return <ProductPageContent product={product} />;
+    return <ProductPageContent product={product} localePrefix="/zh-HK" />;
   } catch {
     notFound();
   }

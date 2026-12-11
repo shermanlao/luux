@@ -1,4 +1,4 @@
-import Collection from '../models/Collection';
+import { publishedCollectionsForSitemap } from './collectionQueries';
 import Page from '../models/Page';
 import Product from '../models/Product';
 import SiteSetting from '../models/SiteSetting';
@@ -27,14 +27,7 @@ export async function buildSitemapPayload(): Promise<SitemapPayload> {
       attributes: ['handle', 'updatedAt', 'createdAt'],
       order: [['id', 'ASC']],
     }),
-    Collection.findAll({
-      where: { published: true },
-      attributes: ['handle', 'updatedAt', 'createdAt'],
-      order: [
-        ['sort_order', 'ASC'],
-        ['id', 'ASC'],
-      ],
-    }),
+    publishedCollectionsForSitemap(),
     Page.findAll({ attributes: ['handle', 'kind', 'updatedAt', 'createdAt'], order: [['id', 'ASC']] }),
   ]);
 
