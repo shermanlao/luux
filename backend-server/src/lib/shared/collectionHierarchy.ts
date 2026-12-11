@@ -3,10 +3,24 @@ export const FURNITURE_PARENT_HANDLE = 'furniture';
 
 export const LIGHTING_CHILD_HANDLES = ['ceiling', 'floor', 'pendant', 'table-lamp', 'wall'] as const;
 
+export const LIGHTING_PARENT_TITLE = 'LIGHTING';
+export const FURNITURE_PARENT_TITLE = 'FURNITURE';
+
 export const FURNITURE_CHILD_SPECS = [
-  { title: 'TABLES', handle: 'table' },
+  { title: 'TABLE', handle: 'table' },
   { title: 'CHAIR', handle: 'chair' },
 ] as const;
+
+/** Admin checkbox label: top-level parent title only, or `PARENT / CHILD`. */
+export function adminCollectionCheckboxLabel(collection: {
+  title: string;
+  parent_id: number | null;
+  parent?: { title: string } | null;
+}): string {
+  if (collection.parent_id == null) return collection.title;
+  if (collection.parent?.title) return `${collection.parent.title} / ${collection.title}`;
+  return collection.title;
+}
 
 export type CollectionParentRef = {
   id: number;
@@ -54,8 +68,9 @@ export function collectionIsPubliclyVisible(
 export type CollectionNode<T> = T & { children: CollectionNode<T>[] };
 
 function plainCollectionRow<T extends { id: number; parent_id: number | null }>(row: T): T {
-  if (row && typeof (row as { get?: (opts: { plain: boolean }) => T }).get === 'function') {
-    return (row as { get: (opts: { plain: boolean }) => T }).get({ plain: true });
+  const maybeModel = row as unknown as { get?: (opts: { plain: boolean }) => T };
+  if (row && typeof maybeModel.get === 'function') {
+    return maybeModel.get({ plain: true });
   }
   return row;
 }

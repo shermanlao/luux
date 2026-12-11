@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  adminCollectionCheckboxLabel,
   buildCollectionTree,
   collectionIsPubliclyVisible,
   pickProductCollectionTrail,
@@ -51,11 +52,34 @@ test('collectionIsPubliclyVisible hides children of unpublished parents', () => 
   assert.equal(collectionIsPubliclyVisible({ published: false, parent_id: null }), false);
 });
 
+test('adminCollectionCheckboxLabel distinguishes duplicate TABLE titles', () => {
+  assert.equal(
+    adminCollectionCheckboxLabel({
+      title: 'TABLE',
+      parent_id: 1,
+      parent: { title: 'LIGHTING' },
+    }),
+    'LIGHTING / TABLE'
+  );
+  assert.equal(
+    adminCollectionCheckboxLabel({
+      title: 'TABLE',
+      parent_id: 7,
+      parent: { title: 'FURNITURE' },
+    }),
+    'FURNITURE / TABLE'
+  );
+  assert.equal(
+    adminCollectionCheckboxLabel({ title: 'LIGHTING', parent_id: null }),
+    'LIGHTING'
+  );
+});
+
 test('buildCollectionTree groups by parent_id', () => {
   const tree = buildCollectionTree([
-    { id: 1, title: 'Lighting', parent_id: null },
+    { id: 1, title: 'LIGHTING', parent_id: null },
     { id: 2, title: 'CEILING', parent_id: 1 },
-    { id: 3, title: 'Furniture', parent_id: null },
+    { id: 3, title: 'FURNITURE', parent_id: null },
   ] as Array<{ id: number; title: string; parent_id: number | null }>);
   assert.equal(tree.length, 2);
   assert.equal(tree[0].children.length, 1);
@@ -64,11 +88,11 @@ test('buildCollectionTree groups by parent_id', () => {
 
 test('pickProductCollectionTrail prefers a child collection with parent', () => {
   const trail = pickProductCollectionTrail([
-    { title: 'WALL', handle: 'wall', parent: { title: 'Lighting', handle: 'lighting' } },
-    { title: 'CEILING', handle: 'ceiling', parent: { title: 'Lighting', handle: 'lighting' } },
+    { title: 'WALL', handle: 'wall', parent: { title: 'LIGHTING', handle: 'lighting' } },
+    { title: 'CEILING', handle: 'ceiling', parent: { title: 'LIGHTING', handle: 'lighting' } },
   ]);
   assert.deepEqual(trail, [
-    { title: 'Lighting', handle: 'lighting' },
+    { title: 'LIGHTING', handle: 'lighting' },
     { title: 'CEILING', handle: 'ceiling' },
   ]);
 });

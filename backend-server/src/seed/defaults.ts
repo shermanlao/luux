@@ -28,8 +28,10 @@ import {
 import {
   FURNITURE_CHILD_SPECS,
   FURNITURE_PARENT_HANDLE,
+  FURNITURE_PARENT_TITLE,
   LIGHTING_CHILD_HANDLES,
   LIGHTING_PARENT_HANDLE,
+  LIGHTING_PARENT_TITLE,
 } from '../lib/shared/collectionHierarchy';
 import { migratePrivacyPolicyHtml, migrateRefundPolicyHtml, replaceLegacyContactEmail } from '../lib/shared/policyContentMigration';
 import { migrateTermsPolicyHtml } from '../lib/shared/termsPolicy';
@@ -136,7 +138,7 @@ const HELP_TIPS: Array<{ helpKey: string; title: string; body: string }> = [
   { helpKey: 'admin.collection.edit', title: 'Edit', body: 'Open or close this collection’s title, handle, and description.' },
   { helpKey: 'admin.collection.save', title: 'Save collection', body: 'Save this collection.' },
   { helpKey: 'admin.collection.create', title: 'Add collection', body: 'Create a new shop collection. Choose a top-level parent when you want a subcategory.' },
-  { helpKey: 'admin.collection.parent', title: 'Parent collection', body: 'Top-level only. Subcategories sit under Lighting or another parent, not under another child.' },
+  { helpKey: 'admin.collection.parent', title: 'Parent collection', body: 'Top-level only. Subcategories sit under LIGHTING or another parent, not under another child.' },
   { helpKey: 'admin.page.edit', title: 'Edit', body: 'Open or close this page’s title and body.' },
   { helpKey: 'admin.page.body_view', title: 'Display', body: 'Switch the body between the HTML source and the page display.' },
   { helpKey: 'admin.page.save', title: 'Save page', body: 'Save this page text.' },
@@ -1152,7 +1154,7 @@ export async function ensureCollectionHierarchySeed(): Promise<void> {
   const [lighting] = await Collection.findOrCreate({
     where: { handle: LIGHTING_PARENT_HANDLE },
     defaults: {
-      title: 'Lighting',
+      title: LIGHTING_PARENT_TITLE,
       handle: LIGHTING_PARENT_HANDLE,
       description: '',
       image: '',
@@ -1165,11 +1167,15 @@ export async function ensureCollectionHierarchySeed(): Promise<void> {
     lighting.parent_id = null;
     await lighting.save();
   }
+  if (lighting.title !== LIGHTING_PARENT_TITLE) {
+    lighting.title = LIGHTING_PARENT_TITLE;
+    await lighting.save();
+  }
 
   const [furniture] = await Collection.findOrCreate({
     where: { handle: FURNITURE_PARENT_HANDLE },
     defaults: {
-      title: 'Furniture',
+      title: FURNITURE_PARENT_TITLE,
       handle: FURNITURE_PARENT_HANDLE,
       description: '',
       image: '',
@@ -1180,6 +1186,10 @@ export async function ensureCollectionHierarchySeed(): Promise<void> {
   });
   if (furniture.parent_id != null) {
     furniture.parent_id = null;
+    await furniture.save();
+  }
+  if (furniture.title !== FURNITURE_PARENT_TITLE) {
+    furniture.title = FURNITURE_PARENT_TITLE;
     await furniture.save();
   }
 
@@ -1207,6 +1217,10 @@ export async function ensureCollectionHierarchySeed(): Promise<void> {
     });
     if (child.parent_id !== furniture.id) {
       child.parent_id = furniture.id;
+      await child.save();
+    }
+    if (spec.handle === 'table' && child.title !== 'TABLE') {
+      child.title = 'TABLE';
       await child.save();
     }
   }

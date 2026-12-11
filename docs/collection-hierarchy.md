@@ -1,6 +1,6 @@
 # Collection hierarchy
 
-Shop collections support **two levels**: a top-level parent (for example **Lighting**, handle `lighting`) and child subcategories (for example **CEILING**, handle `ceiling`). Child handles and product links stay on the flat URLs shoppers already use (`/collections/ceiling`, not `/collections/lighting/ceiling`).
+Shop collections support **two levels**: a top-level parent (for example **LIGHTING**, handle `lighting`) and child subcategories (for example **CEILING**, handle `ceiling`). Child handles and product links stay on the flat URLs shoppers already use (`/collections/ceiling`, not `/collections/lighting/ceiling`).
 
 ## Database
 
@@ -13,11 +13,13 @@ Shop collections support **two levels**: a top-level parent (for example **Light
 
 | Handle | Title | Parent | Published |
 | --- | --- | --- | --- |
-| `lighting` | Lighting | — | yes |
-| `ceiling`, `floor`, `pendant`, `table-lamp`, `wall` | unchanged titles | Lighting | unchanged |
-| `furniture` | Furniture | — | no |
-| `table` | TABLES | Furniture | no |
-| `chair` | CHAIR | Furniture | no |
+| `lighting` | LIGHTING | — | yes |
+| `ceiling`, `floor`, `pendant`, `table-lamp`, `wall` | unchanged titles | LIGHTING | unchanged |
+| `furniture` | FURNITURE | — | no |
+| `table` | TABLE | FURNITURE | no |
+| `chair` | CHAIR | FURNITURE | no |
+
+The lighting subcategory **TABLE** uses handle `table-lamp`; the furniture subcategory **TABLE** uses handle `table`. They are separate rows; the admin product editor labels them `LIGHTING / TABLE` and `FURNITURE / TABLE`.
 
 Existing product ↔ collection links are **not** copied onto the Lighting parent. Parent collection pages aggregate products linked to the parent **or** any published-visible child, deduplicated by product id.
 
