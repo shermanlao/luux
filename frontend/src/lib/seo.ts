@@ -19,7 +19,18 @@ const PAGE_DESCRIPTIONS: Record<string, string> = {
   'terms-of-service': 'Terms for shopping at LUUX — prices in HKD, shipping, payments via Stripe, and Hong Kong governing law.',
   'shipping-policy':
     'Hong Kong standard and remote delivery, overseas shipping from HK$280, and what is included in posted product prices.',
+  trade:
+    'LUUX supplies replica designer-style lighting and furniture. Hong Kong interior designers can email us for product specifications.',
 };
+
+const PAGE_METADATA_TITLES: Record<string, string> = {
+  trade: 'Trade Enquiries for Interior Designers | LUUX',
+};
+
+export function cmsPageMetadataTitle(handle: string, pageTitle: string): string | { absolute: string } {
+  const absolute = PAGE_METADATA_TITLES[handle];
+  return absolute ? { absolute } : pageTitle;
+}
 
 const COLLECTION_DESCRIPTIONS: Record<string, string> = {
   pendant: 'Pendant lamps and chandeliers for dining, kitchen, and living spaces.',
@@ -97,7 +108,7 @@ export function buildPageMetadata({
   hreflangZhPath,
 }: {
   path: string;
-  title: string;
+  title: string | { absolute: string };
   description: string;
   image?: string;
   index?: boolean;
@@ -106,6 +117,7 @@ export function buildPageMetadata({
   hreflangZhPath?: string;
 }): Metadata {
   const url = pageCanonicalUrl(path);
+  const titleText = typeof title === 'string' ? title : title.absolute;
   const images = image ? [{ url: absoluteUrl(image) }] : undefined;
   const languages: Record<string, string> | undefined =
     hreflangEnPath && hreflangZhPath
@@ -123,14 +135,14 @@ export function buildPageMetadata({
     openGraph: {
       type: 'website',
       url,
-      title,
+      title: titleText,
       description,
       siteName: 'LUUX',
       images,
     },
     twitter: {
       card: images?.length ? 'summary_large_image' : 'summary',
-      title,
+      title: titleText,
       description,
       images: images?.map((row) => row.url),
     },

@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ContactForm from '@/components/layout/ContactForm';
 import { loadPage } from '@/lib/api';
-import { buildPageMetadata, pageDescription, stripHtml } from '@/lib/seo';
+import { buildPageMetadata, cmsPageMetadataTitle, pageDescription, stripHtml } from '@/lib/seo';
 
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }): Promise<Metadata> {
   const { handle } = await params;
@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
     const plain = stripHtml(page.body_html).slice(0, 155);
     return buildPageMetadata({
       path: `/pages/${handle}`,
-      title: page.title,
+      title: cmsPageMetadataTitle(handle, page.title),
       description: pageDescription(handle, plain || `${page.title} — LUUX Hong Kong lighting retailer`),
     });
   } catch {

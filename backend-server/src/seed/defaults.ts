@@ -841,6 +841,48 @@ const ABOUT_NOTE =
   '<p class="about-note" style="margin:0 0 1.5rem;padding:0.9rem 1.1rem;background:#f3f7f5;border-left:4px solid #7A9E8F;font-weight:600;">All products on this website are replicas, not original products.</p>';
 const ABOUT_NOTE_PREVIOUS = 'All of the problems on this website are about replicated products, not original products.';
 
+const TRADE_REPLICA_NOTE_ZH =
+  '<p class="about-note" style="margin:0 0 1.5rem;padding:0.9rem 1.1rem;background:#f3f7f5;border-left:4px solid #7A9E8F;font-weight:600;">請注意：本網站所有產品均為 replica（復刻）產品，並非原廠正品。</p>';
+
+const TRADE_PAGE_HTML = `${ABOUT_NOTE}
+<p>LUUX (luuxmart.com) is a Hong Kong-based online retailer of modern lighting and furniture, including pendant, ceiling, wall, floor and table lamps, and a round glass coffee table.</p>
+<h2>What we can help with</h2>
+<ul>
+<li>Product specifications shown on each product page: materials, colours, finishes, sizes and light source.</li>
+<li>Questions about a specific piece for a residential or commercial project.</li>
+<li>Links to product pages you can share with clients.</li>
+</ul>
+<h2>How to enquire</h2>
+<p>Email <a href="mailto:hello@luuxmart.com"><strong>hello@luuxmart.com</strong></a> with:</p>
+<ol>
+<li>Your name and studio</li>
+<li>The product name(s) or link(s)</li>
+<li>Quantity and preferred size / colour / finish, where the product offers options</li>
+<li>Project location and target date, if known</li>
+</ol>
+<p>We will reply by email with the available product information.</p>
+<h2>Browse</h2>
+<ul>
+<li><a href="/collections/lighting">Lighting</a></li>
+<li><a href="/collections/furniture">Furniture</a></li>
+</ul>
+<hr style="margin:2.5rem 0;border:0;border-top:1px solid #e5e5e5;" />
+<h2 lang="zh-HK">室內設計師查詢</h2>
+<p lang="zh-HK">LUUX（luuxmart.com）係香港網上燈飾及傢俬零售商，產品包括吊燈、天花燈、壁燈、座地燈、枱燈，以及圓玻璃茶几。</p>
+${TRADE_REPLICA_NOTE_ZH}
+<p lang="zh-HK">如需產品規格（物料、顏色、表面處理、尺寸、光源），請電郵 <a href="mailto:hello@luuxmart.com"><strong>hello@luuxmart.com</strong></a>，並列明：</p>
+<ol lang="zh-HK">
+<li>姓名及設計公司</li>
+<li>產品名稱或連結</li>
+<li>數量，以及尺寸／顏色／表面處理（如產品有選擇）</li>
+<li>項目地點及目標日期（如已知）</li>
+</ol>
+<p lang="zh-HK">我們會以電郵回覆現有的產品資料。</p>
+<ul lang="zh-HK">
+<li><a href="/collections/lighting">燈飾</a></li>
+<li><a href="/collections/furniture">傢俬</a></li>
+</ul>`;
+
 export async function ensureDefaultPages(): Promise<void> {
   const pages = [
     {
@@ -860,6 +902,12 @@ export async function ensureDefaultPages(): Promise<void> {
       handle: 'contact',
       kind: 'page' as const,
       body_html: '<p>Email hello@luuxmart.com or call +852 6898 8613. Use the form on this page to send a message.</p>',
+    },
+    {
+      title: 'For Interior Designers',
+      handle: 'trade',
+      kind: 'page' as const,
+      body_html: TRADE_PAGE_HTML,
     },
     {
       title: 'Privacy policy',
