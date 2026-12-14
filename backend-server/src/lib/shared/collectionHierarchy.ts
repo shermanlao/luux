@@ -22,6 +22,35 @@ export function adminCollectionCheckboxLabel(collection: {
   return collection.title;
 }
 
+export type AdminCollectionFilterRef = {
+  id: number;
+  parent_id: number | null;
+};
+
+export type ProductCollectionFilterRef = {
+  id: number;
+  parent?: { id: number } | null;
+};
+
+/**
+ * Admin product list collection filter. Exact match for a child collection.
+ * For a top-level parent, includes products assigned to that parent or any of its children.
+ */
+export function productMatchesAdminCollectionFilter(
+  productCollections: ProductCollectionFilterRef[],
+  filterCollectionId: number,
+  catalog: AdminCollectionFilterRef[]
+): boolean {
+  const filterRow = catalog.find((row) => row.id === filterCollectionId);
+  if (!filterRow) return false;
+  const filterIsParent = filterRow.parent_id == null;
+  return productCollections.some((row) => {
+    if (row.id === filterCollectionId) return true;
+    if (filterIsParent && row.parent?.id === filterCollectionId) return true;
+    return false;
+  });
+}
+
 export type CollectionParentRef = {
   id: number;
   parent_id: number | null;

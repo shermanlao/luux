@@ -55,3 +55,24 @@ export function groupAdminCollections(collections: Collection[]): AdminCollectio
 export function formatAdminCollectionLabel(collection: Collection): string {
   return adminCollectionCheckboxLabel(collection);
 }
+
+type AdminCollectionLabelInput = {
+  title: string;
+  parent_id?: number | null;
+  parent?: { title: string } | null;
+};
+
+/** Comma-separated collection labels for a product row on the admin list. */
+export function formatAdminProductCollectionsCell(collections: AdminCollectionLabelInput[]): string {
+  if (!collections.length) return '—';
+  return [...collections]
+    .map((row) =>
+      adminCollectionCheckboxLabel({
+        title: row.title,
+        parent_id: row.parent_id ?? (row.parent ? -1 : null),
+        parent: row.parent,
+      })
+    )
+    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }))
+    .join(', ');
+}

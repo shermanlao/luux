@@ -111,7 +111,7 @@ const HELP_TIPS: Array<{ helpKey: string; title: string; body: string }> = [
   { helpKey: 'admin.product.sort_variants', title: 'Sort by variants', body: 'Sort the product list by the number of variants. Click again to reverse the order.' },
   { helpKey: 'admin.product.sort_featured', title: 'Sort by featured', body: 'Sort the product list by featured lamps. The first click puts featured lamps first. Click again to reverse the order.' },
   { helpKey: 'admin.product.featured', title: 'Featured on home', body: 'Show or hide this lamp in Featured products on the homepage. The same switch is on each row of the product list.' },
-  { helpKey: 'admin.product.filter_collection', title: 'Collection', body: 'Show lamps in the chosen collection. All collections shows every lamp.' },
+  { helpKey: 'admin.product.filter_collection', title: 'Collection', body: 'Show lamps in the chosen collection, grouped under Lighting and Furniture. Pick a subcategory for an exact match. Pick Lighting or Furniture to include every lamp in that group and its subcategories. All collections shows every lamp.' },
   { helpKey: 'admin.product.search', title: 'Search products', body: 'Find a lamp by name.' },
   { helpKey: 'admin.product.import', title: 'Read product', body: 'Read a product link and fill the title, details, variants, and photos. Nothing is saved until you save the product.' },
   { helpKey: 'admin.product.vendor', title: 'Company', body: 'Supplier company name stored on this lamp.' },

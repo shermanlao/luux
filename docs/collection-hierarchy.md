@@ -35,4 +35,6 @@ A collection is shown in the nav, `/collections` index, and public API only when
 
 ## Tests
 
-`backend-server/src/lib/shared/collectionHierarchy.test.ts` covers parent validation, visibility, tree building, and product breadcrumb trail selection.
+`backend-server/src/lib/shared/collectionHierarchy.test.ts` covers parent validation, visibility, tree building, product breadcrumb trail selection, and admin product list collection filtering.
+
+Admin `/admin/products` uses `groupAdminCollections` / `formatAdminCollectionLabel` in the collection filter and lists assignments in the Collections column. `productMatchesAdminCollectionFilter` applies when a top-level parent is selected in the filter.

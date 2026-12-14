@@ -5,6 +5,7 @@ import {
   buildCollectionTree,
   collectionIsPubliclyVisible,
   pickProductCollectionTrail,
+  productMatchesAdminCollectionFilter,
   validateCollectionParentAssignment,
 } from './collectionHierarchy';
 
@@ -50,6 +51,26 @@ test('collectionIsPubliclyVisible hides children of unpublished parents', () => 
   assert.equal(collectionIsPubliclyVisible({ published: true, parent_id: 2 }, { published: false }), false);
   assert.equal(collectionIsPubliclyVisible({ published: true, parent_id: null }), true);
   assert.equal(collectionIsPubliclyVisible({ published: false, parent_id: null }), false);
+});
+
+test('productMatchesAdminCollectionFilter matches child exactly and parent with children', () => {
+  const catalog = [
+    { id: 1, parent_id: null },
+    { id: 2, parent_id: 1 },
+    { id: 3, parent_id: null },
+    { id: 4, parent_id: 3 },
+  ];
+  const inLightingTable = [{ id: 2, parent: { id: 1 } }];
+  const inFurnitureTable = [{ id: 4, parent: { id: 3 } }];
+  const inBoth = [...inLightingTable, ...inFurnitureTable];
+
+  assert.equal(productMatchesAdminCollectionFilter(inLightingTable, 2, catalog), true);
+  assert.equal(productMatchesAdminCollectionFilter(inFurnitureTable, 2, catalog), false);
+  assert.equal(productMatchesAdminCollectionFilter(inBoth, 2, catalog), true);
+  assert.equal(productMatchesAdminCollectionFilter(inLightingTable, 1, catalog), true);
+  assert.equal(productMatchesAdminCollectionFilter(inFurnitureTable, 1, catalog), false);
+  assert.equal(productMatchesAdminCollectionFilter([{ id: 1, parent: null }], 1, catalog), true);
+  assert.equal(productMatchesAdminCollectionFilter(inLightingTable, 3, catalog), false);
 });
 
 test('adminCollectionCheckboxLabel distinguishes duplicate TABLE titles', () => {
